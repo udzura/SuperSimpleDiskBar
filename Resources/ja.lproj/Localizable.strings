@@ -1,8 +1,12 @@
 "Select Volume" = "対象設定";
 "Display Units" = "表示単位";
 "Display Style" = "表示形式";
-"Text" = "テキスト";
-"Progress Bar" = "プログレスバー";
+"Free Space and Percentage" = "空き容量と使用率";
+"Disk Icon and Percentage" = "ディスクアイコンと使用率";
+"Free Space and Progress Bar" = "空き容量とプログレスバー";
+"Disk Icon and Progress Bar" = "ディスクアイコンとプログレスバー";
+"%@ used" = "%@ 使用";
+"%@ free · %@ total · %@ used" = "空き容量 %1$@ · 全容量 %2$@ · 使用率 %3$@";
 "%@ free" = "%@ 空き";
 "Open Storage Settings" = "ストレージ設定を開く";
 "Open at Login" = "ログイン時に起動";

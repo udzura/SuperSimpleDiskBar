@@ -2,12 +2,13 @@ import AppKit
 import ServiceManagement
 
 enum DisplayStyle: String, CaseIterable {
-    case text, progressBar
+    case text, iconPercentage, progressBar, iconProgressBar
 }
 
 @MainActor
 final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let summaryItem = NSMenuItem()
     private let strings = DiskBarStrings(bundle: .main)
     private let loginItem = SMAppService.mainApp
     private let volumeKey = "volumePath"
@@ -17,7 +18,8 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private var unit = DisplayUnit.binary
     private var style = DisplayStyle.text
     private var latestUsage: DiskUsage?
-    private var timer: DispatchSourceTimer?
+    private let timer = DispatchSource.makeTimerSource(queue: .main)
+    private var readTask: Task<Void, Never>?
 
     override init() {
         super.init()
@@ -35,11 +37,14 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         }
 
         let menu = NSMenu()
+        menu.delegate = self
         if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String,
            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
             menu.addItem(withTitle: "\(name) v\(version)", action: nil, keyEquivalent: "").isEnabled = false
-            menu.addItem(.separator())
         }
+        summaryItem.isEnabled = false
+        menu.addItem(summaryItem)
+        menu.addItem(.separator())
 
         let targets = NSMenu(title: strings.selectVolume)
         targets.delegate = self
@@ -58,6 +63,9 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         menu.addItem(withTitle: strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             .target = NSApp
         item.menu = menu
+        timer.setEventHandler { [weak self] in self?.refreshUsage() }
+        timer.schedule(deadline: .now() + .seconds(60), repeating: .seconds(60))
+        timer.activate()
         startMonitoring()
     }
 
@@ -98,7 +106,12 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         }
     }
 
+    func menuWillOpen(_ menu: NSMenu) {
+        if menu === item.menu { refreshUsage() }
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
+        guard menu !== item.menu else { return }
         menu.removeAllItems()
         let mounted = FileManager.default.mountedVolumeURLs(
             includingResourceValuesForKeys: nil, options: .skipHiddenVolumes
@@ -153,6 +166,7 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
 
     private func updateStatus(_ usage: DiskUsage?) {
         latestUsage = usage
+        summaryItem.title = strings.menuSummary(usage)
         guard let button = item.button else { return }
         let summary = strings.status(usage)
         let color: NSColor? = switch usage?.spaceLevel {
@@ -161,40 +175,53 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         case .normal, nil: nil
         }
 
-        let title: String
-        if style == .progressBar, let usage, let percent = usage.usedPercent {
-            title = strings.freeSpace(usage.available)
-            button.image = Self.usageBar(percent: percent, label: usage.capacity, color: color)
-            button.imagePosition = .imageTrailing
-            button.toolTip = summary
-        } else {
-            title = summary
-            button.image = nil
-            button.imagePosition = .noImage
-            button.toolTip = nil
+        var title = summary
+        var image: NSImage?
+        var position = NSControl.ImagePosition.noImage
+        if let usage, let percent = usage.usedPercent {
+            switch style {
+            case .text:
+                break
+            case .iconPercentage:
+                title = strings.percentageUsed(usage.capacity)
+                image = Self.diskIcon(color: color)
+                position = .imageLeading
+            case .progressBar, .iconProgressBar:
+                let withIcon = style == .iconProgressBar
+                title = withIcon ? "" : strings.freeSpace(usage.available)
+                image = Self.usageBar(percent: percent, label: usage.capacity, color: color, withIcon: withIcon)
+                position = withIcon ? .imageOnly : .imageTrailing
+            }
         }
-        if let color {
+        // Setting a title can change AppKit's image and its position.
+        if let color, !title.isEmpty {
             button.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: color])
         } else {
             button.title = title
         }
+        button.image = image
+        button.imagePosition = position
+        button.toolTip = image == nil ? nil : summary
         button.setAccessibilityLabel(summary)
     }
 
     private func startMonitoring() {
-        timer?.cancel()
+        readTask?.cancel()
+        readTask = nil
         updateStatus(nil)
-        let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
-        timer.schedule(deadline: .now(), repeating: .seconds(60))
-        timer.setEventHandler { @Sendable [weak self, volume, unit] in
-            let usage = DiskUsage.read(for: volume, unit: unit)
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.volume == volume, self.unit == unit else { return }
-                self.updateStatus(usage)
-            }
+        refreshUsage()
+    }
+
+    private func refreshUsage() {
+        guard readTask == nil else { return }
+        readTask = Task { [weak self, volume, unit] in
+            let usage = await Task.detached(priority: .utility) {
+                DiskUsage.read(for: volume, unit: unit)
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            self.readTask = nil
+            self.updateStatus(usage)
         }
-        self.timer = timer
-        timer.activate()
     }
 
     @objc private func openStorage() {

@@ -22,13 +22,26 @@ struct DiskBarStrings {
 
     func styleName(_ style: DisplayStyle) -> String {
         switch style {
-        case .text: String(localized: "Text", bundle: bundle)
-        case .progressBar: String(localized: "Progress Bar", bundle: bundle)
+        case .text: String(localized: "Free Space and Percentage", bundle: bundle)
+        case .iconPercentage: String(localized: "Disk Icon and Percentage", bundle: bundle)
+        case .progressBar: String(localized: "Free Space and Progress Bar", bundle: bundle)
+        case .iconProgressBar: String(localized: "Disk Icon and Progress Bar", bundle: bundle)
         }
     }
 
     func freeSpace(_ available: String) -> String {
         String(localized: "\(available) free", bundle: bundle)
+    }
+
+    func percentageUsed(_ capacity: String) -> String {
+        String(localized: "\(capacity) used", bundle: bundle)
+    }
+
+    func menuSummary(_ usage: DiskUsage?) -> String {
+        let available = usage?.available ?? "—"
+        let size = usage?.size ?? "—"
+        let capacity = usage?.capacity ?? "—"
+        return String(localized: "\(available) free · \(size) total · \(capacity) used", bundle: bundle)
     }
 
     func disconnected(_ path: String) -> String {

@@ -1,8 +1,12 @@
 "Select Volume" = "볼륨 선택";
 "Display Units" = "표시 단위";
 "Display Style" = "표시 형식";
-"Text" = "텍스트";
-"Progress Bar" = "진행 막대";
+"Free Space and Percentage" = "남은 공간 및 사용률";
+"Disk Icon and Percentage" = "디스크 아이콘 및 사용률";
+"Free Space and Progress Bar" = "남은 공간 및 진행 막대";
+"Disk Icon and Progress Bar" = "디스크 아이콘 및 진행 막대";
+"%@ used" = "%@ 사용 중";
+"%@ free · %@ total · %@ used" = "남은 공간 %1$@ · 전체 용량 %2$@ · 사용률 %3$@";
 "%@ free" = "%@ 남음";
 "Open Storage Settings" = "저장 공간 설정 열기";
 "Open at Login" = "로그인 시 열기";

@@ -1,8 +1,12 @@
 "Select Volume" = "选择宗卷";
 "Display Units" = "显示单位";
 "Display Style" = "显示方式";
-"Text" = "文本";
-"Progress Bar" = "进度条";
+"Free Space and Percentage" = "可用空间和使用率";
+"Disk Icon and Percentage" = "磁盘图标和使用率";
+"Free Space and Progress Bar" = "可用空间和进度条";
+"Disk Icon and Progress Bar" = "磁盘图标和进度条";
+"%@ used" = "已用 %@";
+"%@ free · %@ total · %@ used" = "可用空间 %1$@ · 总容量 %2$@ · 使用率 %3$@";
 "%@ free" = "可用 %@";
 "Open Storage Settings" = "打开储存空间设置";
 "Open at Login" = "登录时打开";

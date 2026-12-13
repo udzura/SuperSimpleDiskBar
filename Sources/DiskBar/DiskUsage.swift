@@ -13,6 +13,7 @@ enum DisplayUnit: String, CaseIterable, Sendable {
 }
 
 struct DiskUsage: Equatable, Sendable {
+    let size: String
     let available: String
     let capacity: String
 
@@ -78,11 +79,15 @@ struct DiskUsage: Equatable, Sendable {
             // Both the filesystem name and the mount point may contain spaces.
             let fields = prefix.split(whereSeparator: \.isWhitespace)
             guard fields.count >= 8 else { continue }
+            let size = fields[fields.count - 7]
             let available = fields[fields.count - 5]
             let capacity = fields[fields.count - 4]
-            guard available.wholeMatch(of: /-?[0-9]+(?:\.[0-9]+)?(?:[BKMGTPE]i?|k)/) != nil,
+            let amount = /[0-9]+(?:\.[0-9]+)?(?:[BKMGTPE]i?|k)/
+            let unsignedAvailable = available.first == "-" ? available.dropFirst() : available
+            guard size.wholeMatch(of: amount) != nil,
+                  unsignedAvailable.wholeMatch(of: amount) != nil,
                   capacity.wholeMatch(of: /[0-9]+%/) != nil else { continue }
-            return DiskUsage(available: String(available), capacity: String(capacity))
+            return DiskUsage(size: String(size), available: String(available), capacity: String(capacity))
         }
         return nil
     }

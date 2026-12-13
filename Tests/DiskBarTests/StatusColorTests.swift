@@ -17,16 +17,20 @@ func lowSpaceColorFollowsAppearance() throws {
     }
 }
 
-@Test(arguments: [(0, false, false), (50, true, false), (100, true, true)])
+@Test(arguments: [(0, false, false), (50, true, false), (100, true, true)], [false, true])
 @MainActor
-func progressBarFillsFromLeft(percent: Int, leftFilled: Bool, rightFilled: Bool) throws {
-    let bar = DiskBar.usageBar(percent: percent, label: "\(percent)%", color: .systemRed)
+func progressBarFillsFromLeft(reading: (Int, Bool, Bool), withIcon: Bool) throws {
+    let (percent, leftFilled, rightFilled) = reading
+    let bar = DiskBar.usageBar(percent: percent, label: "\(percent)%", color: .systemRed, withIcon: withIcon)
+    let plainWidth = DiskBar.usageBar(percent: percent, label: "\(percent)%", color: .systemRed).size.width
+    #expect((bar.size.width > plainWidth) == withIcon)
     let data = try #require(bar.tiffRepresentation)
     let pixels = try #require(NSBitmapImageRep(data: data))
     // Sample on either side of the label, away from the rounded corners.
     let y = pixels.pixelsHigh / 2
-    let inset = pixels.pixelsWide / 8
-    let left = try #require(pixels.colorAt(x: inset, y: y))
+    let width = Int((CGFloat(pixels.pixelsWide) * plainWidth / bar.size.width).rounded())
+    let inset = width / 8
+    let left = try #require(pixels.colorAt(x: pixels.pixelsWide - width + inset, y: y))
     let right = try #require(pixels.colorAt(x: pixels.pixelsWide - 1 - inset, y: y))
     #expect((left.alphaComponent > 0.5) == leftFilled)
     #expect((right.alphaComponent > 0.5) == rightFilled)

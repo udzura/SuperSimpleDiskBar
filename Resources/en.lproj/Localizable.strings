@@ -1,8 +1,12 @@
 "Select Volume" = "Select Volume";
 "Display Units" = "Display Units";
 "Display Style" = "Display Style";
-"Text" = "Text";
-"Progress Bar" = "Progress Bar";
+"Free Space and Percentage" = "Free Space and Percentage";
+"Disk Icon and Percentage" = "Disk Icon and Percentage";
+"Free Space and Progress Bar" = "Free Space and Progress Bar";
+"Disk Icon and Progress Bar" = "Disk Icon and Progress Bar";
+"%@ used" = "%@ used";
+"%@ free · %@ total · %@ used" = "%1$@ free · %2$@ total · %3$@ used";
 "%@ free" = "%@ free";
 "Open Storage Settings" = "Open Storage Settings";
 "Open at Login" = "Open at Login";

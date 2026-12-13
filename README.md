@@ -2,11 +2,11 @@
 
 **English** · [日本語](README.ja.md)
 
-SuperSimpleDiskBar shows how much space is free on a volume and what percentage is in use. Both numbers fit on one line in the macOS menu bar.
+SuperSimpleDiskBar shows disk usage on one line in the macOS menu bar. By default, it shows free space and the percentage in use.
 
 `174Gi free · 60% used`
 
-By default, it monitors the startup disk’s data volume (`/System/Volumes/Data`). It refreshes at launch, every 60 seconds, and whenever you change the volume or units.
+It monitors the startup disk’s data volume (`/System/Volumes/Data`) by default. It refreshes at launch, every 60 seconds, whenever you change the volume or units, and each time you open the menu.
 
 The text and progress bar turn **yellow** at 20% free and **red** at 10% free or less. In Light Mode, the yellow is a darker amber (`#8A6500`) for better contrast. The standard color returns above 20% free. These thresholds use the percentage reported by `df` (80% and 90% used).
 
@@ -26,13 +26,13 @@ You can run the app directly from `dist` without installing it. With `LSUIElemen
 
 ## Using the menu
 
-Click the readout to open the menu. The app name and version appear at the top.
+Click the readout to see free space, total capacity, and the percentage used below the app name and version. The menu shows the last reading immediately and refreshes it in the background.
 
 | Menu item | Action |
 | --- | --- |
 | **Select Volume** | Choose the startup disk or another mounted volume. Hidden volumes are omitted. |
 | **Display Units** | Switch between GiB (base 1024, the default) and GB (base 1000). |
-| **Display Style** | Choose **Text** (default) or **Progress Bar**. The bar appears beside the free space, fills from the left to show usage, and displays the exact percentage from `df` in the center. |
+| **Display Style** | Choose free space or a disk icon, paired with a usage percentage or a progress bar. The bar fills from the left and shows the percentage in the center. |
 | **Open Storage Settings** | Open **System Settings → General → Storage**. |
 | **Open at Login** | Turn automatic launch at login on or off. It’s off by default. |
 | **Quit** | Quit SuperSimpleDiskBar. |
@@ -45,7 +45,7 @@ The menu and readout follow your preferred languages in macOS. The app supports 
 
 ## How disk usage is measured
 
-SuperSimpleDiskBar runs `/bin/df -h` for GiB or `/bin/df -H` for GB. It passes the absolute mount path as a single argument without invoking a shell. The readout uses the `Avail` and `Capacity` columns exactly as reported, including unit suffixes such as `174Gi` or `187G`.
+SuperSimpleDiskBar runs `/bin/df -h` for GiB or `/bin/df -H` for GB. It passes the absolute mount path as a single argument without invoking a shell. The menu shows `Avail` (free space), `Size` (total capacity), and `Capacity` (percentage used) exactly as reported, including unit suffixes such as `174Gi` or `187G`.
 
 If the disk is disconnected or the reading fails, the app shows `Disk —` and tries again at the next refresh.
 
