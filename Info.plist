@@ -4,6 +4,8 @@
 <dict>
     <key>CFBundleExecutable</key>
     <string>DiskBar</string>
+    <key>CFBundleIconFile</key>
+    <string>SuperSimpleDiskBar.icns</string>
     <key>CFBundleIdentifier</key>
     <string>jp.udzura.SuperSimpleDiskBar</string>
     <key>CFBundleName</key>

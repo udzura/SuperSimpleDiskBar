@@ -19,4 +19,4 @@ swift test
 open dist/SuperSimpleDiskBar.app
 ```
 
-`build-app.sh` は `swift build -c release` を実行し、実行ファイルと `Info.plist` を `dist/SuperSimpleDiskBar.app` にまとめてローカル用にアドホック署名します。インストールは不要です。`LSUIElement` が有効なので Dock にアイコンは表示されません。
+`build-app.sh` は `swift build -c release` を実行し、実行ファイル、`Info.plist`、アプリアイコン `Resources/SuperSimpleDiskBar.icns` を `dist/SuperSimpleDiskBar.app` にまとめてローカル用にアドホック署名します。インストールは不要です。`LSUIElement` が有効なので Dock にアイコンは表示されません。
