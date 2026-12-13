@@ -1,12 +1,34 @@
 import Foundation
 
-enum DiskUsage {
-    private static let volume = "/System/Volumes/Data"
+enum DisplayUnit: String, CaseIterable, Sendable {
+    case binary = "GiB"
+    case decimal = "GB"
 
-    static func readTitle() -> String? {
+    var dfOption: String {
+        switch self {
+        case .binary: "-h"
+        case .decimal: "-H"
+        }
+    }
+}
+
+enum DiskUsage {
+    static let defaultVolume = "/System/Volumes/Data"
+
+    static func isValidVolumePath(_ path: String) -> Bool {
+        path.hasPrefix("/") && path.rangeOfCharacter(from: .controlCharacters.union(.newlines)) == nil
+    }
+
+    static func arguments(for volume: String, unit: DisplayUnit = .binary) -> [String]? {
+        guard isValidVolumePath(volume) else { return nil }
+        return [unit.dfOption, volume]
+    }
+
+    static func readTitle(for volume: String, unit: DisplayUnit) -> String? {
+        guard let arguments = arguments(for: volume, unit: unit) else { return nil }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/df")
-        process.arguments = ["-h", volume]
+        process.arguments = arguments
         let output = Pipe()
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -19,20 +41,25 @@ enum DiskUsage {
                   let data, let text = String(data: data, encoding: .utf8) else {
                 return nil
             }
-            return parseTitle(from: text)
+            return parseTitle(from: text, volume: volume)
         } catch {
             return nil
         }
     }
 
-    static func parseTitle(from output: String) -> String? {
+    static func parseTitle(from output: String, volume: String = defaultVolume) -> String? {
         for line in output.split(whereSeparator: \.isNewline) {
-            let fields = line.split(whereSeparator: \.isWhitespace)
-            guard fields.count == 9, fields[8] == volume else { continue }
+            guard let mount = line.range(of: volume, options: .backwards),
+                  line[mount.upperBound...].allSatisfy(\.isWhitespace) else { continue }
+            let prefix = line[..<mount.lowerBound]
+            guard prefix.last?.isWhitespace == true else { continue }
 
-            let available = fields[3]
-            let capacity = fields[4]
-            guard available.wholeMatch(of: /-?[0-9]+(?:\.[0-9]+)?[BKMGTPE]i/) != nil,
+            // Both the filesystem name and the mount point may contain spaces.
+            let fields = prefix.split(whereSeparator: \.isWhitespace)
+            guard fields.count >= 8 else { continue }
+            let available = fields[fields.count - 5]
+            let capacity = fields[fields.count - 4]
+            guard available.wholeMatch(of: /-?[0-9]+(?:\.[0-9]+)?(?:[BKMGTPE]i?|k)/) != nil,
                   capacity.wholeMatch(of: /[0-9]+%/) != nil else { continue }
             return "\(available) 空き · \(capacity) 使用"
         }
