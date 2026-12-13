@@ -16,6 +16,21 @@ struct DiskUsage: Equatable, Sendable {
     let available: String
     let capacity: String
 
+    enum SpaceLevel: Sendable {
+        case normal, low, critical
+    }
+
+    var spaceLevel: SpaceLevel {
+        guard capacity.hasSuffix("%"), let used = Int(capacity.dropLast()), used >= 0 else {
+            return .normal
+        }
+        switch 100 - used {
+        case ...10: return .critical
+        case ...20: return .low
+        default: return .normal
+        }
+    }
+
     static let defaultVolume = "/System/Volumes/Data"
 
     static func isValidVolumePath(_ path: String) -> Bool {

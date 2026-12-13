@@ -37,6 +37,21 @@ func keepsScaledUnits(_ available: String) {
 }
 
 @Test(arguments: [
+    ("0%", DiskUsage.SpaceLevel.normal),
+    ("79%", .normal),
+    ("80%", .low),
+    ("89%", .low),
+    ("90%", .critical),
+    ("100%", .critical),
+])
+func spaceLevelUsesReportedCapacity(capacity: String, expected: DiskUsage.SpaceLevel) {
+    for available in ["42Gi", "45G"] {
+        let usage = DiskUsage(available: available, capacity: capacity)
+        #expect(usage.spaceLevel == expected)
+    }
+}
+
+@Test(arguments: [
     "", " \t\n", header, "df: No such file or directory",
     "/dev/disk3s5 460Gi 258Gi 174Gi 60%",
     "/dev/disk3s5 460Gi 258Gi 174Gi 60% 4.1M 1.8G 0% /",

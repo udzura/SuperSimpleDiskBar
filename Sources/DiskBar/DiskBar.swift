@@ -116,16 +116,37 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         startMonitoring()
     }
 
+    static let lowSpaceColor = NSColor(name: nil) { appearance in
+        guard appearance.bestMatch(from: [.aqua, .darkAqua]) == .aqua else {
+            return .systemYellow
+        }
+        return NSColor(srgbRed: 0x8A / 255.0, green: 0x65 / 255.0, blue: 0, alpha: 1)
+    }
+
+    private func updateStatus(_ usage: DiskUsage?) {
+        guard let button = item.button else { return }
+        let title = strings.status(usage)
+        let color: NSColor
+        switch usage?.spaceLevel {
+        case .critical: color = .systemRed
+        case .low: color = Self.lowSpaceColor
+        case .normal, nil:
+            button.title = title
+            return
+        }
+        button.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: color])
+    }
+
     private func startMonitoring() {
         timer?.cancel()
-        item.button?.title = strings.status(nil)
+        updateStatus(nil)
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
         timer.schedule(deadline: .now(), repeating: .seconds(60))
         timer.setEventHandler { @Sendable [weak self, volume, unit] in
             let usage = DiskUsage.read(for: volume, unit: unit)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.volume == volume, self.unit == unit else { return }
-                self.item.button?.title = self.strings.status(usage)
+                self.updateStatus(usage)
             }
         }
         self.timer = timer

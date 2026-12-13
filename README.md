@@ -8,6 +8,8 @@ SuperSimpleDiskBar shows how much space is free on a volume and what percentage 
 
 By default, it monitors the startup disk’s data volume (`/System/Volumes/Data`). It refreshes at launch, every 60 seconds, and whenever you change the volume or units.
 
+The menu bar text turns **yellow** at 20% free and **red** at 10% free or less. In Light Mode, the yellow is a darker amber (`#8A6500`) for better contrast. The text returns to the standard color above 20% free. These thresholds use the percentage reported by `df` (80% and 90% used).
+
 ## Build and run
 
 You’ll need macOS 13 or later and Swift 6.0 or later. The app uses AppKit and Swift Package Manager with no third-party dependencies.
