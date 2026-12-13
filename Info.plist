@@ -8,6 +8,8 @@
     <string>DiskBar</string>
     <key>CFBundleIconFile</key>
     <string>SuperSimpleDiskBar.icns</string>
+    <key>CFBundleIconName</key>
+    <string>SuperSimpleDiskBar</string>
     <key>CFBundleIdentifier</key>
     <string>jp.udzura.SuperSimpleDiskBar</string>
     <key>CFBundleName</key>

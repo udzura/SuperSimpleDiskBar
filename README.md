@@ -23,4 +23,6 @@ open dist/SuperSimpleDiskBar.app
 
 `build-app.sh` は `swift build -c release` を実行し、実行ファイル、`Info.plist`、アイコン、各言語の `Resources/*.lproj/Localizable.strings` を `dist/SuperSimpleDiskBar.app` にまとめてローカル用にアドホック署名します。
 
+macOS 26 以降のアイコン表示に対応するには、Xcode 26 以降を選択した環境でビルドしてください。`actool` が Icon Composer 形式の `Resources/SuperSimpleDiskBar.icon` から `Assets.car` と互換用の `.icns` を生成します。Command Line Tools のみの環境や古い Xcode では、従来の `Resources/SuperSimpleDiskBar.icns` を使います。
+
 インストールは不要です。`LSUIElement` が有効なので Dock にアイコンは表示されません。
