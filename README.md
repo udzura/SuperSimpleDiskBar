@@ -6,6 +6,8 @@ SuperSimpleDiskBar shows disk usage on one line in the macOS menu bar. By defaul
 
 `174Gi free · 60% used`
 
+<img src="docs/images/menu-bar.png" width="551" alt="SuperSimpleDiskBar showing 60% disk usage in the menu bar, with GiB selected in the Display Units submenu">
+
 It monitors the startup disk’s data volume (`/System/Volumes/Data`) by default. It refreshes at launch, every 60 seconds, whenever you change the volume or units, and each time you open the menu.
 
 The text and progress bar turn **yellow** at 20% free and **red** at 10% free or less. In Light Mode, the yellow is a darker amber (`#8A6500`) for better contrast. The standard color returns above 20% free. These thresholds use the percentage reported by `df` (80% and 90% used).
