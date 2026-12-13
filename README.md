@@ -31,9 +31,12 @@ Click the readout to open the menu. The app name and version appear at the top.
 | **Select Volume** | Choose the startup disk or another mounted volume. Hidden volumes are omitted. |
 | **Display Units** | Switch between GiB (base 1024, the default) and GB (base 1000). |
 | **Open Storage Settings** | Open **System Settings → General → Storage**. |
+| **Open at Login** | Turn automatic launch at login on or off. It’s off by default. |
 | **Quit** | Quit SuperSimpleDiskBar. |
 
 The app remembers your selected mount point and units across launches.
+
+The **Open at Login** checkmark reflects the current macOS setting each time you open the menu. If macOS requires approval, choose **Open Login Items** in the dialog and allow SuperSimpleDiskBar to open at login.
 
 The menu and readout follow your preferred languages in macOS. The app supports English, Japanese, Spanish, Korean, Simplified Chinese, and Traditional Chinese. If none of your preferred languages are supported, it uses English.
 

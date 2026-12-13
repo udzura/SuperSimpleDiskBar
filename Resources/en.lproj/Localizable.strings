@@ -1,6 +1,11 @@
 "Select Volume" = "Select Volume";
 "Display Units" = "Display Units";
 "Open Storage Settings" = "Open Storage Settings";
+"Open at Login" = "Open at Login";
+"Allow SuperSimpleDiskBar to open at login in System Settings." = "Allow SuperSimpleDiskBar to open at login in System Settings.";
+"Couldn’t change the login item for SuperSimpleDiskBar." = "Couldn’t change the login item for SuperSimpleDiskBar.";
+"Open Login Items" = "Open Login Items";
+"Cancel" = "Cancel";
 "Quit" = "Quit";
 "Startup Disk (Default)" = "Startup Disk (Default)";
 "No other volumes available" = "No other volumes available";

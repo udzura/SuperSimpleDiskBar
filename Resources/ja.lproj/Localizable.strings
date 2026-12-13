@@ -1,6 +1,11 @@
 "Select Volume" = "対象設定";
 "Display Units" = "表示単位";
 "Open Storage Settings" = "ストレージ設定を開く";
+"Open at Login" = "ログイン時に起動";
+"Allow SuperSimpleDiskBar to open at login in System Settings." = "システム設定で SuperSimpleDiskBar の自動起動を許可してください。";
+"Couldn’t change the login item for SuperSimpleDiskBar." = "SuperSimpleDiskBar のログイン項目を変更できませんでした。";
+"Open Login Items" = "ログイン項目を開く";
+"Cancel" = "キャンセル";
 "Quit" = "終了";
 "Startup Disk (Default)" = "起動ディスク（デフォルト）";
 "No other volumes available" = "ほかのディスクはありません";

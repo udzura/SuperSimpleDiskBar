@@ -6,6 +6,15 @@ struct DiskBarStrings {
     var selectVolume: String { String(localized: "Select Volume", bundle: bundle) }
     var displayUnits: String { String(localized: "Display Units", bundle: bundle) }
     var openStorage: String { String(localized: "Open Storage Settings", bundle: bundle) }
+    var openAtLogin: String { String(localized: "Open at Login", bundle: bundle) }
+    var loginApprovalRequired: String {
+        String(localized: "Allow SuperSimpleDiskBar to open at login in System Settings.", bundle: bundle)
+    }
+    var loginChangeFailed: String {
+        String(localized: "Couldn’t change the login item for SuperSimpleDiskBar.", bundle: bundle)
+    }
+    var openLoginItems: String { String(localized: "Open Login Items", bundle: bundle) }
+    var cancel: String { String(localized: "Cancel", bundle: bundle) }
     var quit: String { String(localized: "Quit", bundle: bundle) }
     var startupDisk: String { String(localized: "Startup Disk (Default)", bundle: bundle) }
     var noOtherVolumes: String { String(localized: "No other volumes available", bundle: bundle) }

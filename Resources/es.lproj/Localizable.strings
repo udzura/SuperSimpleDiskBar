@@ -1,6 +1,11 @@
 "Select Volume" = "Seleccionar volumen";
 "Display Units" = "Unidades de medida";
 "Open Storage Settings" = "Abrir ajustes de almacenamiento";
+"Open at Login" = "Abrir al iniciar sesión";
+"Allow SuperSimpleDiskBar to open at login in System Settings." = "En Ajustes del Sistema, permite que SuperSimpleDiskBar se abra al iniciar sesión.";
+"Couldn’t change the login item for SuperSimpleDiskBar." = "No se pudo modificar el ítem de inicio de SuperSimpleDiskBar.";
+"Open Login Items" = "Abrir ítems de inicio";
+"Cancel" = "Cancelar";
 "Quit" = "Salir";
 "Startup Disk (Default)" = "Disco de arranque (predeterminado)";
 "No other volumes available" = "No hay otros volúmenes disponibles";

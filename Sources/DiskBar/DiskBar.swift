@@ -1,9 +1,11 @@
 import AppKit
+import ServiceManagement
 
 @MainActor
-final class DiskBar: NSObject, NSMenuDelegate {
+final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let strings = DiskBarStrings(bundle: .main)
+    private let loginItem = SMAppService.mainApp
     private let volumeKey = "volumePath"
     private let unitKey = "displayUnit"
     private var volume = DiskUsage.defaultVolume
@@ -43,11 +45,37 @@ final class DiskBar: NSObject, NSMenuDelegate {
 
         menu.addItem(withTitle: strings.openStorage, action: #selector(openStorage), keyEquivalent: "")
             .target = self
+        menu.addItem(withTitle: strings.openAtLogin, action: #selector(toggleOpenAtLogin), keyEquivalent: "")
+            .target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             .target = NSApp
         item.menu = menu
         startMonitoring()
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(toggleOpenAtLogin) {
+            menuItem.state = loginItem.opensAtLogin ? .on : .off
+        }
+        return true
+    }
+
+    @objc private func toggleOpenAtLogin() {
+        let message: String
+        switch loginItem.toggleOpenAtLogin() {
+        case .updated: return
+        case .requiresApproval: message = strings.loginApprovalRequired
+        case .failed: message = strings.loginChangeFailed
+        }
+
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.addButton(withTitle: strings.openLoginItems)
+        alert.addButton(withTitle: strings.cancel)
+        if alert.runModal() == .alertFirstButtonReturn {
+            SMAppService.openSystemSettingsLoginItems()
+        }
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

@@ -1,6 +1,11 @@
 "Select Volume" = "選擇卷宗";
 "Display Units" = "顯示單位";
 "Open Storage Settings" = "打開儲存空間設定";
+"Open at Login" = "登入時打開";
+"Allow SuperSimpleDiskBar to open at login in System Settings." = "請在「系統設定」中允許 SuperSimpleDiskBar 在登入時打開。";
+"Couldn’t change the login item for SuperSimpleDiskBar." = "無法更改 SuperSimpleDiskBar 的登入項目。";
+"Open Login Items" = "打開登入項目";
+"Cancel" = "取消";
 "Quit" = "結束";
 "Startup Disk (Default)" = "啟動磁碟（預設）";
 "No other volumes available" = "沒有其他可用的卷宗";

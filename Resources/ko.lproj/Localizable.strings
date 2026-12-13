@@ -1,6 +1,11 @@
 "Select Volume" = "볼륨 선택";
 "Display Units" = "표시 단위";
 "Open Storage Settings" = "저장 공간 설정 열기";
+"Open at Login" = "로그인 시 열기";
+"Allow SuperSimpleDiskBar to open at login in System Settings." = "시스템 설정에서 로그인 시 SuperSimpleDiskBar가 열리도록 허용해 주세요.";
+"Couldn’t change the login item for SuperSimpleDiskBar." = "SuperSimpleDiskBar의 로그인 항목을 변경할 수 없습니다.";
+"Open Login Items" = "로그인 항목 열기";
+"Cancel" = "취소";
 "Quit" = "종료";
 "Startup Disk (Default)" = "시동 디스크(기본값)";
 "No other volumes available" = "사용 가능한 다른 볼륨이 없습니다";
