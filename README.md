@@ -1,19 +1,18 @@
 # SuperSimpleDiskBar
 
-macOS のメニューバーに、選んだディスクの空き容量と使用率を `174Gi 空き · 60% 使用` のように表示します。クリックするとメニューが開き、先頭にアプリ名とバージョンが表示されます。
+**English** · [日本語](README.ja.md)
 
-メニューと容量表示は macOS の優先言語に合わせて英語、日本語、スペイン語、韓国語、中国語（簡体字・繁体字）に切り替わります。優先言語に対応するものがない場合は英語で表示します。
+SuperSimpleDiskBar shows how much space is free on a volume and what percentage is in use. Both numbers fit on one line in the macOS menu bar.
 
-- **対象設定** で起動ディスク（既定は `/System/Volumes/Data`）またはマウント済みのほかのディスクを選べます。非表示のボリュームは一覧から除外します。選択したマウント先は次回起動時も引き継ぎます。
-- **表示単位** で GiB（既定、`df -h`、1024 基準）と GB（`df -H`、1000 基準）を切り替えられます。メニューバーには `174Gi` や `187G` のように `df` の表記をそのまま使います。選んだ単位は次回起動時も引き継ぎます。
-- **ストレージ設定を開く** でシステム設定の「一般 → ストレージ」を開きます。
-- **終了** でアプリを終了します。
+`174Gi free · 60% used`
 
-起動時と対象・表示単位の変更時に `/bin/df` を実行し、以降 60 秒ごとに `Avail` と `Capacity` の表示を更新します。マウント先の絶対パスはシェルを介さず、1 個の引数として渡します。ディスクの取り外しなどで取得に失敗すると `Disk —` を表示し、次の更新で再試行します。
+By default, it monitors the startup disk’s data volume (`/System/Volumes/Data`). It refreshes at launch, every 60 seconds, and whenever you change the volume or units.
 
-## テスト・ビルド・起動
+## Build and run
 
-macOS 13 以降と Swift 6.0 以降を使用します。外部パッケージは不要です。
+You’ll need macOS 13 or later and Swift 6.0 or later. The app uses AppKit and Swift Package Manager with no third-party dependencies.
+
+Run these commands from the project directory.
 
 ```sh
 swift test
@@ -21,8 +20,31 @@ swift test
 open dist/SuperSimpleDiskBar.app
 ```
 
-`build-app.sh` は `swift build -c release` を実行し、実行ファイル、`Info.plist`、アイコン、各言語の `Resources/*.lproj/Localizable.strings` を `dist/SuperSimpleDiskBar.app` にまとめてローカル用にアドホック署名します。
+You can run the app directly from `dist` without installing it. With `LSUIElement` enabled, the app runs in the menu bar without a Dock icon.
 
-macOS 26 以降のアイコン表示に対応するには、Xcode 26 以降を選択した環境でビルドしてください。`actool` が Icon Composer 形式の `Resources/SuperSimpleDiskBar.icon` から `Assets.car` と互換用の `.icns` を生成します。Command Line Tools のみの環境や古い Xcode では、従来の `Resources/SuperSimpleDiskBar.icns` を使います。
+## Using the menu
 
-インストールは不要です。`LSUIElement` が有効なので Dock にアイコンは表示されません。
+Click the readout to open the menu. The app name and version appear at the top.
+
+| Menu item | Action |
+| --- | --- |
+| **Select Volume** | Choose the startup disk or another mounted volume. Hidden volumes are omitted. |
+| **Display Units** | Switch between GiB (base 1024, the default) and GB (base 1000). |
+| **Open Storage Settings** | Open **System Settings → General → Storage**. |
+| **Quit** | Quit SuperSimpleDiskBar. |
+
+The app remembers your selected mount point and units across launches.
+
+The menu and readout follow your preferred languages in macOS. The app supports English, Japanese, Spanish, Korean, Simplified Chinese, and Traditional Chinese. If none of your preferred languages are supported, it uses English.
+
+## How disk usage is measured
+
+SuperSimpleDiskBar runs `/bin/df -h` for GiB or `/bin/df -H` for GB. It passes the absolute mount path as a single argument without invoking a shell. The readout uses the `Avail` and `Capacity` columns exactly as reported, including unit suffixes such as `174Gi` or `187G`.
+
+If the disk is disconnected or the reading fails, the app shows `Disk —` and tries again at the next refresh.
+
+## App bundle and icon
+
+[build-app.sh](build-app.sh) runs `swift build -c release` and packages the executable, `Info.plist`, the icon, and the translations from `Resources/*.lproj/Localizable.strings` into `dist/SuperSimpleDiskBar.app`. It applies an ad hoc signature for local use.
+
+To use the icon style introduced in macOS 26, select Xcode 26 or later before building. The script uses `actool` to compile `Resources/SuperSimpleDiskBar.icon` into `Assets.car` and a compatible `.icns` file. With an older version of Xcode or only the Command Line Tools installed, the script uses `Resources/SuperSimpleDiskBar.icns` instead.
