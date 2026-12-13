@@ -21,6 +21,12 @@ final class DiskBar: NSObject, NSMenuDelegate {
         }
 
         let menu = NSMenu()
+        if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String,
+           let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            menu.addItem(withTitle: "\(name) v\(version)", action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(.separator())
+        }
+
         let targets = NSMenu(title: "対象設定")
         targets.delegate = self
         menu.addItem(withTitle: targets.title, action: nil, keyEquivalent: "").submenu = targets
