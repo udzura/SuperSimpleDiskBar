@@ -1,0 +1,9 @@
+"Select Volume" = "选择宗卷";
+"Display Units" = "显示单位";
+"Open Storage Settings" = "打开储存空间设置";
+"Quit" = "退出";
+"Startup Disk (Default)" = "启动磁盘（默认）";
+"No other volumes available" = "没有其他可用宗卷";
+"%@ (disconnected)" = "%@（未连接）";
+"Disk —" = "磁盘 —";
+"%@ free · %@ used" = "可用 %1$@ · 已用 %2$@";

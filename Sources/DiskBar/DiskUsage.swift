@@ -12,7 +12,10 @@ enum DisplayUnit: String, CaseIterable, Sendable {
     }
 }
 
-enum DiskUsage {
+struct DiskUsage: Equatable, Sendable {
+    let available: String
+    let capacity: String
+
     static let defaultVolume = "/System/Volumes/Data"
 
     static func isValidVolumePath(_ path: String) -> Bool {
@@ -24,7 +27,7 @@ enum DiskUsage {
         return [unit.dfOption, volume]
     }
 
-    static func readTitle(for volume: String, unit: DisplayUnit) -> String? {
+    static func read(for volume: String, unit: DisplayUnit) -> DiskUsage? {
         guard let arguments = arguments(for: volume, unit: unit) else { return nil }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/df")
@@ -41,13 +44,13 @@ enum DiskUsage {
                   let data, let text = String(data: data, encoding: .utf8) else {
                 return nil
             }
-            return parseTitle(from: text, volume: volume)
+            return parse(from: text, volume: volume)
         } catch {
             return nil
         }
     }
 
-    static func parseTitle(from output: String, volume: String = defaultVolume) -> String? {
+    static func parse(from output: String, volume: String = defaultVolume) -> DiskUsage? {
         for line in output.split(whereSeparator: \.isNewline) {
             guard let mount = line.range(of: volume, options: .backwards),
                   line[mount.upperBound...].allSatisfy(\.isWhitespace) else { continue }
@@ -61,7 +64,7 @@ enum DiskUsage {
             let capacity = fields[fields.count - 4]
             guard available.wholeMatch(of: /-?[0-9]+(?:\.[0-9]+)?(?:[BKMGTPE]i?|k)/) != nil,
                   capacity.wholeMatch(of: /[0-9]+%/) != nil else { continue }
-            return "\(available) 空き · \(capacity) 使用"
+            return DiskUsage(available: String(available), capacity: String(capacity))
         }
         return nil
     }

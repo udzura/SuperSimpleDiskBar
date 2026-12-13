@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class DiskBar: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let strings = DiskBarStrings(bundle: .main)
     private let volumeKey = "volumePath"
     private let unitKey = "displayUnit"
     private var volume = DiskUsage.defaultVolume
@@ -27,11 +28,11 @@ final class DiskBar: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
         }
 
-        let targets = NSMenu(title: "対象設定")
+        let targets = NSMenu(title: strings.selectVolume)
         targets.delegate = self
         menu.addItem(withTitle: targets.title, action: nil, keyEquivalent: "").submenu = targets
 
-        let units = NSMenu(title: "表示単位")
+        let units = NSMenu(title: strings.displayUnits)
         for choice in DisplayUnit.allCases {
             let option = units.addItem(withTitle: choice.rawValue, action: #selector(selectUnit(_:)), keyEquivalent: "")
             option.target = self
@@ -40,10 +41,10 @@ final class DiskBar: NSObject, NSMenuDelegate {
         }
         menu.addItem(withTitle: units.title, action: nil, keyEquivalent: "").submenu = units
 
-        menu.addItem(withTitle: "ストレージ設定を開く", action: #selector(openStorage), keyEquivalent: "")
+        menu.addItem(withTitle: strings.openStorage, action: #selector(openStorage), keyEquivalent: "")
             .target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             .target = NSApp
         item.menu = menu
         startMonitoring()
@@ -58,7 +59,7 @@ final class DiskBar: NSObject, NSMenuDelegate {
             $0 != "/" && $0 != DiskUsage.defaultVolume && DiskUsage.isValidVolumePath($0)
         }.sorted()
         for path in [DiskUsage.defaultVolume] + paths {
-            let title = path == DiskUsage.defaultVolume ? "起動ディスク（デフォルト）" : path
+            let title = path == DiskUsage.defaultVolume ? strings.startupDisk : path
             let option = menu.addItem(withTitle: title, action: #selector(selectVolume(_:)), keyEquivalent: "")
             option.target = self
             option.toolTip = path
@@ -66,9 +67,9 @@ final class DiskBar: NSObject, NSMenuDelegate {
             option.state = path == volume ? .on : .off
         }
         if volume != DiskUsage.defaultVolume && !paths.contains(volume) {
-            menu.addItem(withTitle: "\(volume)（未接続）", action: nil, keyEquivalent: "").state = .on
+            menu.addItem(withTitle: strings.disconnected(volume), action: nil, keyEquivalent: "").state = .on
         } else if paths.isEmpty {
-            menu.addItem(withTitle: "ほかのディスクはありません", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: strings.noOtherVolumes, action: nil, keyEquivalent: "")
         }
     }
 
@@ -89,14 +90,14 @@ final class DiskBar: NSObject, NSMenuDelegate {
 
     private func startMonitoring() {
         timer?.cancel()
-        item.button?.title = "Disk —"
+        item.button?.title = strings.status(nil)
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
         timer.schedule(deadline: .now(), repeating: .seconds(60))
         timer.setEventHandler { @Sendable [weak self, volume, unit] in
-            let title = DiskUsage.readTitle(for: volume, unit: unit) ?? "Disk —"
+            let usage = DiskUsage.read(for: volume, unit: unit)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.volume == volume, self.unit == unit else { return }
-                self.item.button?.title = title
+                self.item.button?.title = self.strings.status(usage)
             }
         }
         self.timer = timer

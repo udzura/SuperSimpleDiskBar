@@ -1,0 +1,9 @@
+"Select Volume" = "対象設定";
+"Display Units" = "表示単位";
+"Open Storage Settings" = "ストレージ設定を開く";
+"Quit" = "終了";
+"Startup Disk (Default)" = "起動ディスク（デフォルト）";
+"No other volumes available" = "ほかのディスクはありません";
+"%@ (disconnected)" = "%@（未接続）";
+"Disk —" = "Disk —";
+"%@ free · %@ used" = "%1$@ 空き · %2$@ 使用";

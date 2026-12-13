@@ -1,0 +1,9 @@
+"Select Volume" = "Select Volume";
+"Display Units" = "Display Units";
+"Open Storage Settings" = "Open Storage Settings";
+"Quit" = "Quit";
+"Startup Disk (Default)" = "Startup Disk (Default)";
+"No other volumes available" = "No other volumes available";
+"%@ (disconnected)" = "%@ (disconnected)";
+"Disk —" = "Disk —";
+"%@ free · %@ used" = "%1$@ free · %2$@ used";

@@ -1,0 +1,9 @@
+"Select Volume" = "選擇卷宗";
+"Display Units" = "顯示單位";
+"Open Storage Settings" = "打開儲存空間設定";
+"Quit" = "結束";
+"Startup Disk (Default)" = "啟動磁碟（預設）";
+"No other volumes available" = "沒有其他可用的卷宗";
+"%@ (disconnected)" = "%@（未連接）";
+"Disk —" = "磁碟 —";
+"%@ free · %@ used" = "可用 %1$@ · 已使用 %2$@";

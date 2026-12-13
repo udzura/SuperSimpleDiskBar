@@ -1,0 +1,9 @@
+"Select Volume" = "Seleccionar volumen";
+"Display Units" = "Unidades de medida";
+"Open Storage Settings" = "Abrir ajustes de almacenamiento";
+"Quit" = "Salir";
+"Startup Disk (Default)" = "Disco de arranque (predeterminado)";
+"No other volumes available" = "No hay otros volúmenes disponibles";
+"%@ (disconnected)" = "%@ (sin conexión)";
+"Disk —" = "Disco —";
+"%@ free · %@ used" = "%1$@ libres · %2$@ en uso";
