@@ -1,5 +1,9 @@
 "Select Volume" = "対象設定";
 "Display Units" = "表示単位";
+"Display Style" = "表示形式";
+"Text" = "テキスト";
+"Progress Bar" = "プログレスバー";
+"%@ free" = "%@ 空き";
 "Open Storage Settings" = "ストレージ設定を開く";
 "Open at Login" = "ログイン時に起動";
 "Allow SuperSimpleDiskBar to open at login in System Settings." = "システム設定で SuperSimpleDiskBar の自動起動を許可してください。";

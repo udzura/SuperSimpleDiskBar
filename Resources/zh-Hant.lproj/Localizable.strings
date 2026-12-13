@@ -1,5 +1,9 @@
 "Select Volume" = "選擇卷宗";
 "Display Units" = "顯示單位";
+"Display Style" = "顯示方式";
+"Text" = "文字";
+"Progress Bar" = "進度列";
+"%@ free" = "可用 %@";
 "Open Storage Settings" = "打開儲存空間設定";
 "Open at Login" = "登入時打開";
 "Allow SuperSimpleDiskBar to open at login in System Settings." = "請在「系統設定」中允許 SuperSimpleDiskBar 在登入時打開。";

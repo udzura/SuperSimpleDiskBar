@@ -1,5 +1,9 @@
 "Select Volume" = "볼륨 선택";
 "Display Units" = "표시 단위";
+"Display Style" = "표시 형식";
+"Text" = "텍스트";
+"Progress Bar" = "진행 막대";
+"%@ free" = "%@ 남음";
 "Open Storage Settings" = "저장 공간 설정 열기";
 "Open at Login" = "로그인 시 열기";
 "Allow SuperSimpleDiskBar to open at login in System Settings." = "시스템 설정에서 로그인 시 SuperSimpleDiskBar가 열리도록 허용해 주세요.";

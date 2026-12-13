@@ -20,10 +20,13 @@ struct DiskUsage: Equatable, Sendable {
         case normal, low, critical
     }
 
+    var usedPercent: Int? {
+        guard capacity.hasSuffix("%"), let used = Int(capacity.dropLast()), used >= 0 else { return nil }
+        return min(used, 100)
+    }
+
     var spaceLevel: SpaceLevel {
-        guard capacity.hasSuffix("%"), let used = Int(capacity.dropLast()), used >= 0 else {
-            return .normal
-        }
+        guard let used = usedPercent else { return .normal }
         switch 100 - used {
         case ...10: return .critical
         case ...20: return .low

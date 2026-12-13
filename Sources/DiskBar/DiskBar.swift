@@ -1,6 +1,10 @@
 import AppKit
 import ServiceManagement
 
+enum DisplayStyle: String, CaseIterable {
+    case text, progressBar
+}
+
 @MainActor
 final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -8,8 +12,11 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let loginItem = SMAppService.mainApp
     private let volumeKey = "volumePath"
     private let unitKey = "displayUnit"
+    private let styleKey = "displayStyle"
     private var volume = DiskUsage.defaultVolume
     private var unit = DisplayUnit.binary
+    private var style = DisplayStyle.text
+    private var latestUsage: DiskUsage?
     private var timer: DispatchSourceTimer?
 
     override init() {
@@ -21,6 +28,10 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         if let saved = UserDefaults.standard.string(forKey: unitKey),
            let savedUnit = DisplayUnit(rawValue: saved) {
             unit = savedUnit
+        }
+        if let saved = UserDefaults.standard.string(forKey: styleKey),
+           let savedStyle = DisplayStyle(rawValue: saved) {
+            style = savedStyle
         }
 
         let menu = NSMenu()
@@ -34,14 +45,10 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         targets.delegate = self
         menu.addItem(withTitle: targets.title, action: nil, keyEquivalent: "").submenu = targets
 
-        let units = NSMenu(title: strings.displayUnits)
-        for choice in DisplayUnit.allCases {
-            let option = units.addItem(withTitle: choice.rawValue, action: #selector(selectUnit(_:)), keyEquivalent: "")
-            option.target = self
-            option.representedObject = choice
-            option.state = choice == unit ? .on : .off
-        }
-        menu.addItem(withTitle: units.title, action: nil, keyEquivalent: "").submenu = units
+        addOptions(to: menu, title: strings.displayUnits, selected: unit,
+                   action: #selector(selectUnit(_:)), label: \.rawValue)
+        addOptions(to: menu, title: strings.displayStyle, selected: style,
+                   action: #selector(selectStyle(_:)), label: strings.styleName)
 
         menu.addItem(withTitle: strings.openStorage, action: #selector(openStorage), keyEquivalent: "")
             .target = self
@@ -52,6 +59,19 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
             .target = NSApp
         item.menu = menu
         startMonitoring()
+    }
+
+    private func addOptions<Choice: CaseIterable & Equatable>(
+        to menu: NSMenu, title: String, selected: Choice, action: Selector, label: (Choice) -> String
+    ) {
+        let submenu = NSMenu(title: title)
+        for choice in Choice.allCases {
+            let option = submenu.addItem(withTitle: label(choice), action: action, keyEquivalent: "")
+            option.target = self
+            option.representedObject = choice
+            option.state = choice == selected ? .on : .off
+        }
+        menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = submenu
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
@@ -116,6 +136,14 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         startMonitoring()
     }
 
+    @objc private func selectStyle(_ sender: NSMenuItem) {
+        guard let choice = sender.representedObject as? DisplayStyle, choice != style else { return }
+        style = choice
+        UserDefaults.standard.set(choice.rawValue, forKey: styleKey)
+        sender.menu?.items.forEach { $0.state = $0 === sender ? .on : .off }
+        updateStatus(latestUsage)
+    }
+
     static let lowSpaceColor = NSColor(name: nil) { appearance in
         guard appearance.bestMatch(from: [.aqua, .darkAqua]) == .aqua else {
             return .systemYellow
@@ -124,17 +152,33 @@ final class DiskBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     }
 
     private func updateStatus(_ usage: DiskUsage?) {
+        latestUsage = usage
         guard let button = item.button else { return }
-        let title = strings.status(usage)
-        let color: NSColor
-        switch usage?.spaceLevel {
-        case .critical: color = .systemRed
-        case .low: color = Self.lowSpaceColor
-        case .normal, nil:
-            button.title = title
-            return
+        let summary = strings.status(usage)
+        let color: NSColor? = switch usage?.spaceLevel {
+        case .critical: .systemRed
+        case .low: Self.lowSpaceColor
+        case .normal, nil: nil
         }
-        button.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: color])
+
+        let title: String
+        if style == .progressBar, let usage, let percent = usage.usedPercent {
+            title = strings.freeSpace(usage.available)
+            button.image = Self.usageBar(percent: percent, label: usage.capacity, color: color)
+            button.imagePosition = .imageTrailing
+            button.toolTip = summary
+        } else {
+            title = summary
+            button.image = nil
+            button.imagePosition = .noImage
+            button.toolTip = nil
+        }
+        if let color {
+            button.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: color])
+        } else {
+            button.title = title
+        }
+        button.setAccessibilityLabel(summary)
     }
 
     private func startMonitoring() {

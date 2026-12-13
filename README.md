@@ -8,7 +8,7 @@ SuperSimpleDiskBar shows how much space is free on a volume and what percentage 
 
 By default, it monitors the startup disk’s data volume (`/System/Volumes/Data`). It refreshes at launch, every 60 seconds, and whenever you change the volume or units.
 
-The menu bar text turns **yellow** at 20% free and **red** at 10% free or less. In Light Mode, the yellow is a darker amber (`#8A6500`) for better contrast. The text returns to the standard color above 20% free. These thresholds use the percentage reported by `df` (80% and 90% used).
+The text and progress bar turn **yellow** at 20% free and **red** at 10% free or less. In Light Mode, the yellow is a darker amber (`#8A6500`) for better contrast. The standard color returns above 20% free. These thresholds use the percentage reported by `df` (80% and 90% used).
 
 ## Build and run
 
@@ -32,11 +32,12 @@ Click the readout to open the menu. The app name and version appear at the top.
 | --- | --- |
 | **Select Volume** | Choose the startup disk or another mounted volume. Hidden volumes are omitted. |
 | **Display Units** | Switch between GiB (base 1024, the default) and GB (base 1000). |
+| **Display Style** | Choose **Text** (default) or **Progress Bar**. The bar appears beside the free space, fills from the left to show usage, and displays the exact percentage from `df` in the center. |
 | **Open Storage Settings** | Open **System Settings → General → Storage**. |
 | **Open at Login** | Turn automatic launch at login on or off. It’s off by default. |
 | **Quit** | Quit SuperSimpleDiskBar. |
 
-The app remembers your selected mount point and units across launches.
+The app remembers your selected mount point, units, and display style across launches.
 
 The **Open at Login** checkmark reflects the current macOS setting each time you open the menu. If macOS requires approval, choose **Open Login Items** in the dialog and allow SuperSimpleDiskBar to open at login.
 

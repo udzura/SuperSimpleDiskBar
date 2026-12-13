@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import DiskBar
 
@@ -49,6 +50,13 @@ func spaceLevelUsesReportedCapacity(capacity: String, expected: DiskUsage.SpaceL
         let usage = DiskUsage(available: available, capacity: capacity)
         #expect(usage.spaceLevel == expected)
     }
+}
+
+@Test(arguments: [("0%", 0), ("60%", 60), ("100%", 100), ("105%", 100)])
+func barUsesCapacityAndStopsAtFull(capacity: String, expected: Int) throws {
+    let usage = try #require(DiskUsage.parse(from: row.replacingOccurrences(of: "60%", with: capacity)))
+    #expect(usage.usedPercent == expected)
+    #expect(usage.capacity == capacity)
 }
 
 @Test(arguments: [

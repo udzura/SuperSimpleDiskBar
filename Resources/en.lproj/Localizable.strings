@@ -1,5 +1,9 @@
 "Select Volume" = "Select Volume";
 "Display Units" = "Display Units";
+"Display Style" = "Display Style";
+"Text" = "Text";
+"Progress Bar" = "Progress Bar";
+"%@ free" = "%@ free";
 "Open Storage Settings" = "Open Storage Settings";
 "Open at Login" = "Open at Login";
 "Allow SuperSimpleDiskBar to open at login in System Settings." = "Allow SuperSimpleDiskBar to open at login in System Settings.";

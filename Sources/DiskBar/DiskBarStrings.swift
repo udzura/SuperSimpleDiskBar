@@ -5,6 +5,7 @@ struct DiskBarStrings {
 
     var selectVolume: String { String(localized: "Select Volume", bundle: bundle) }
     var displayUnits: String { String(localized: "Display Units", bundle: bundle) }
+    var displayStyle: String { String(localized: "Display Style", bundle: bundle) }
     var openStorage: String { String(localized: "Open Storage Settings", bundle: bundle) }
     var openAtLogin: String { String(localized: "Open at Login", bundle: bundle) }
     var loginApprovalRequired: String {
@@ -18,6 +19,17 @@ struct DiskBarStrings {
     var quit: String { String(localized: "Quit", bundle: bundle) }
     var startupDisk: String { String(localized: "Startup Disk (Default)", bundle: bundle) }
     var noOtherVolumes: String { String(localized: "No other volumes available", bundle: bundle) }
+
+    func styleName(_ style: DisplayStyle) -> String {
+        switch style {
+        case .text: String(localized: "Text", bundle: bundle)
+        case .progressBar: String(localized: "Progress Bar", bundle: bundle)
+        }
+    }
+
+    func freeSpace(_ available: String) -> String {
+        String(localized: "\(available) free", bundle: bundle)
+    }
 
     func disconnected(_ path: String) -> String {
         String(localized: "\(path) (disconnected)", bundle: bundle)
